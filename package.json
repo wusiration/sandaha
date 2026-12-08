@@ -4,6 +4,7 @@
   "description": "一个可直接在浏览器中运行的**三打哈**扑克游戏，支持 1 名玩家与 3 个机器人 AI 对战。",
   "main": "index.js",
   "scripts": {
+    "test": "node test/ai-regression.cjs",
     "copy": "node copy-web.js",
     "presync": "npm run copy",
     "sync": "cap sync",

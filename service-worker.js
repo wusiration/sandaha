@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sandaha-v7';
+const CACHE_NAME = 'sandaha-v8';
 const CARD_FILES = ['rj.svg', 'bj.svg'];
 for (const suit of ['h', 'd', 'c', 's']) {
   for (const rank of ['a', '2', '5', '6', '7', '8', '9', '10', 'j', 'q', 'k']) {
