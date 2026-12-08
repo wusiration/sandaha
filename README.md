@@ -115,16 +115,23 @@ index.html?mingpai=1
    - 简单：AI 记牌能力减弱，叫分更保守，出牌有一定随机性。
    - 普通：标准 AI 水平。
    - 困难：AI 更充分利用记牌信息，叫分更积极，终局更精细，配合更默契。
+9. AI 自动打：
+   - 点击“AI 自动打”后，当前难度 AI 会托管玩家的叫分、埋底、选主和出牌。
+   - 再次点击可随时关闭；开启状态会延续到下一局。
+10. 赛后复盘：
+   - 一局结束后，点击“复盘”或战绩板中的“复盘本局”。
+   - 复盘展示每一步的四家手牌、中央出牌、庄分、主牌和闲家得分。
+   - 支持上一步、下一步、进度拖动、自动播放，以及键盘左右方向键和空格控制。
 
 ## 文件说明
 
 - `index.html`：完整的游戏界面与逻辑（HTML + CSS + JavaScript）。
-- `cards/`：J/Q/K 宫廷人物与原创镜像大小王 SVG 牌面，同步用于网页、PWA 和安卓。
-- `service-worker.js`：离线缓存入口，缓存版本 `sandaha-v2`。
+- `cards/`：全套 46 张游戏用 SVG 牌面（去掉 3、4），包含传统点位、宫廷人物与原创镜像大小王，同步用于网页、PWA 和安卓。
+- `service-worker.js`：离线缓存入口，缓存版本 `sandaha-v7`。
 - `copy-web.js`：同步网页与牌面资源到 `www/`。
 - `README.md`：本说明文件。
 
-J/Q/K 使用 [Vector Playing Cards](https://github.com/notpeter/Vector-Playing-Cards) 的公共版权牌面；大小王为项目配套原创矢量插画。
+数字牌、A 与 J/Q/K 使用 [Vector Playing Cards](https://github.com/notpeter/Vector-Playing-Cards) 的公共版权牌面；大小王为项目配套原创矢量插画。
 
 ## 备注
 

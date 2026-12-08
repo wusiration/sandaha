@@ -1,23 +1,16 @@
-const CACHE_NAME = 'sandaha-v2';
+const CACHE_NAME = 'sandaha-v7';
+const CARD_FILES = ['rj.svg', 'bj.svg'];
+for (const suit of ['h', 'd', 'c', 's']) {
+  for (const rank of ['a', '2', '5', '6', '7', '8', '9', '10', 'j', 'q', 'k']) {
+    CARD_FILES.push(rank + suit + '.svg');
+  }
+}
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './icon.png',
-  './cards/rj.svg',
-  './cards/bj.svg',
-  './cards/jh.svg',
-  './cards/jd.svg',
-  './cards/jc.svg',
-  './cards/js.svg',
-  './cards/qh.svg',
-  './cards/qd.svg',
-  './cards/qc.svg',
-  './cards/qs.svg',
-  './cards/kh.svg',
-  './cards/kd.svg',
-  './cards/kc.svg',
-  './cards/ks.svg'
+  ...CARD_FILES.map((file) => './cards/' + file)
 ];
 
 self.addEventListener('install', (event) => {

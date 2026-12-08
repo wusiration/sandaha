@@ -70,6 +70,8 @@
     display: flex; justify-content: center; flex-wrap: wrap;
     gap: 3px; min-height: 72px;
   }
+  .player-seat:not(.seat-bottom) { width: 190px; }
+  .player-seat:not(.seat-bottom) .hand .card { width: 32px; height: 46px; border-radius: 5px; }
   .card {
     width: 50px; height: 72px; background: linear-gradient(145deg,#fff 0%,#f5f5f5 50%,#e0e0e0 100%);
     border-radius: 8px; color: #1a1a1a; position: relative; cursor: pointer;
@@ -116,13 +118,14 @@
     border: 1px solid rgba(255,255,255,0.15);
   }
   .trick-play .trick-cards {
-    display: flex; justify-content: center; align-items: center;
+    display: flex; justify-content: center; align-items: center; gap: 4px;
   }
   .trick-play .card {
-    width: 54px; height: 78px;
+    width: var(--trick-card-width, 54px);
+    height: calc(var(--trick-card-width, 54px) * 1.444);
     box-shadow: 0 4px 10px rgba(0,0,0,0.5);
   }
-  .trick-play .card:nth-child(n+2) { margin-left: -16px; }
+  .trick-play .card:nth-child(n+2) { margin-left: 0; }
   .trick-play .card .corner .crank { font-size: 14px; }
   .trick-play .card .corner .csuit { font-size: 13px; }
   .trick-play .card .center-suit { font-size: 28px; }
@@ -273,6 +276,45 @@
   .small-cards .card .center-suit { font-size: 20px; }
   .small-cards .card .joker-center { font-size: 12px; }
 
+  #btn-auto[aria-pressed="true"] { background: linear-gradient(135deg,#81c784,#43a047); color:#fff; }
+  #replay-panel {
+    display:none; position:absolute; inset:0; z-index:60;
+    flex-direction:column; background:linear-gradient(145deg,#123f2c,#0b291d);
+    border:1px solid rgba(255,213,79,.28); border-radius:14px; overflow:hidden;
+  }
+  #replay-panel.active { display:flex; }
+  .replay-header {
+    min-height:52px; display:flex; align-items:center; gap:16px; padding:8px 14px;
+    background:rgba(0,0,0,.28); border-bottom:1px solid rgba(255,255,255,.1);
+  }
+  .replay-header strong { color:#ffd54f; white-space:nowrap; }
+  #replay-action { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; }
+  #replay-score { color:#c8e6c9; font-size:11px; white-space:nowrap; }
+  .replay-header button, .replay-controls button { padding:7px 12px; font-size:12px; }
+  .replay-stage { flex:1; min-height:0; position:relative; }
+  #replay-center { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); }
+  #replay-trick-area {
+    width:440px; max-width:90vw; height:340px; position:relative;
+    background:rgba(0,0,0,.18); border:1px solid rgba(255,255,255,.08); border-radius:20px;
+  }
+  .replay-controls {
+    min-height:62px; display:flex; align-items:center; justify-content:center; gap:9px;
+    padding:9px 14px; background:rgba(0,0,0,.32); border-top:1px solid rgba(255,255,255,.1);
+  }
+  #replay-range { flex:0 1 340px; accent-color:#ffd54f; }
+  #replay-step { min-width:58px; color:#ffd54f; font-size:11px; text-align:center; }
+  .replay-stage .player-info { background:rgba(0,0,0,.3); }
+  .replay-stage .hand { max-width:100%; }
+  @media (max-width:800px), (max-height:500px) {
+    .replay-header { gap:8px; padding:6px 8px; }
+    #replay-score { display:none; }
+    #replay-action { font-size:10px; }
+    .replay-controls { flex-wrap:wrap; gap:5px; padding:6px; }
+    .replay-controls button { padding:6px 8px; font-size:10px; }
+    #replay-range { flex-basis:160px; }
+    #replay-trick-area { width:300px; height:230px; }
+  }
+
   /* mobile / tablet responsive */
   @media (max-width: 1100px), (max-height: 700px) {
     #header { padding: 4px 8px; font-size: 12px; }
@@ -287,9 +329,9 @@
     .card .joker-center { font-size: 13px; }
     .hand { min-height: 62px; }
     .seat-left, .seat-right { width: 130px; }
+    .player-seat:not(.seat-bottom) .hand .card { width: 28px; height: 40px; }
     .seat-bottom { max-width: 780px; }
     #trick-area { width: 360px; height: 280px; }
-    .trick-play .card { width: 44px; height: 62px; }
     .trick-play .card .corner .crank { font-size: 12px; }
     .trick-play .card .corner .csuit { font-size: 11px; }
     .trick-play .card .center-suit { font-size: 22px; }
@@ -310,9 +352,9 @@
     .card .joker-center { font-size: 11px; }
     .hand { min-height: 54px; gap: 1px; }
     .seat-left, .seat-right { width: 110px; }
+    .player-seat:not(.seat-bottom) .hand .card { width: 24px; height: 35px; }
     .seat-bottom { max-width: 600px; }
     #trick-area { width: 300px; height: 230px; }
-    .trick-play .card { width: 38px; height: 54px; }
     .trick-play .card .corner .crank { font-size: 10px; }
     .trick-play .card .corner .csuit { font-size: 9px; }
     .trick-play .card .center-suit { font-size: 19px; }
@@ -369,6 +411,7 @@
         <tbody id="sb-body"></tbody>
       </table>
       <div class="sb-buttons">
+        <button id="btn-replay-finished">复盘本局</button>
         <button id="btn-next-round">下一局</button>
         <button id="btn-reset-stats">重置战绩</button>
       </div>
@@ -387,6 +430,29 @@
       <div class="counter-note">提示：显示当前局各花色剩余张数及大牌情况</div>
     </div>
 
+    <div id="replay-panel">
+      <div class="replay-header">
+        <strong>牌局复盘</strong>
+        <span id="replay-action">-</span>
+        <span id="replay-score">-</span>
+        <button id="btn-replay-close">返回牌局</button>
+      </div>
+      <div class="replay-stage">
+        <div class="player-seat seat-top"><div class="player-info" id="replay-info-1"><div class="name">机器人A</div><div class="meta">-</div></div><div class="hand" id="replay-hand-1"></div></div>
+        <div class="player-seat seat-left"><div class="player-info" id="replay-info-2"><div class="name">机器人B</div><div class="meta">-</div></div><div class="hand" id="replay-hand-2"></div></div>
+        <div class="player-seat seat-right"><div class="player-info" id="replay-info-3"><div class="name">机器人C</div><div class="meta">-</div></div><div class="hand" id="replay-hand-3"></div></div>
+        <div class="player-seat seat-bottom"><div class="player-info" id="replay-info-0"><div class="name">玩家</div><div class="meta">-</div></div><div class="hand" id="replay-hand-0"></div></div>
+        <div id="replay-center"><div id="replay-trick-area"></div></div>
+      </div>
+      <div class="replay-controls">
+        <button id="btn-replay-prev">上一步</button>
+        <button id="btn-replay-play">自动播放</button>
+        <button id="btn-replay-next">下一步</button>
+        <input id="replay-range" type="range" min="0" max="0" value="0" aria-label="复盘进度">
+        <span id="replay-step">0 / 0</span>
+      </div>
+    </div>
+
     <div id="log"></div>
   </div>
 
@@ -394,6 +460,8 @@
     <button id="btn-new">新游戏</button>
     <button id="btn-next" style="display:none;">下一局</button>
     <button id="btn-reset">重置战绩</button>
+    <button id="btn-auto" aria-pressed="false">AI 自动打</button>
+    <button id="btn-replay" disabled>复盘</button>
     <button id="btn-counter">记牌器</button>
     <select id="difficulty-select">
       <option value="easy">简单</option>
@@ -858,9 +926,28 @@ const els = {
   cntTrump: document.getElementById('cnt-trump'),
   cntBody: document.getElementById('cnt-body'),
   btnCounter: document.getElementById('btn-counter'),
-  difficultySelect: document.getElementById('difficulty-select')
+  difficultySelect: document.getElementById('difficulty-select'),
+  autoBtn: document.getElementById('btn-auto'),
+  replayBtn: document.getElementById('btn-replay'),
+  replayPanel: document.getElementById('replay-panel'),
+  replayHands: [0,1,2,3].map(i=>document.getElementById('replay-hand-'+i)),
+  replayInfos: [0,1,2,3].map(i=>document.getElementById('replay-info-'+i)),
+  replayTrickArea: document.getElementById('replay-trick-area'),
+  replayAction: document.getElementById('replay-action'),
+  replayScore: document.getElementById('replay-score'),
+  replayRange: document.getElementById('replay-range'),
+  replayStep: document.getElementById('replay-step'),
+  replayPlayBtn: document.getElementById('btn-replay-play'),
+  replayPrevBtn: document.getElementById('btn-replay-prev'),
+  replayNextBtn: document.getElementById('btn-replay-next')
 };
-function log(msg){ const d=document.createElement('div'); d.textContent=msg; els.log.appendChild(d); els.log.scrollTop=els.log.scrollHeight; }
+function log(msg){
+  const d=document.createElement('div');
+  d.textContent=msg;
+  els.log.appendChild(d);
+  els.log.scrollTop=els.log.scrollHeight;
+  captureReplay(msg);
+}
 function showMessage(msg){ els.message.textContent=msg; }
 function showPanel(name){
   for(const k in els.panels) els.panels[k].classList.remove('active');
@@ -871,42 +958,28 @@ function renderCard(c, faceUp=false){
   if(faceUp){
     const imageFile = c.suit==='joker'
       ? (c.rank==='BJ'?'rj.svg':'bj.svg')
-      : (['J','Q','K'].includes(c.rank)?c.rank.toLowerCase()+c.suit+'.svg':null);
-    if(imageFile){
-      div.className=cardClass(c)+' has-image';
-      const img=document.createElement('img');
-      img.src='cards/'+imageFile;
-      img.alt=cardText(c);
-      img.draggable=false;
-      div.title=cardText(c);
-      div.appendChild(img);
-    } else {
-      const color = SUITS[c.suit].color;
-      div.className='card '+color;
-      const rank = RANK_DISPLAY[c.rank];
-      const suit = SUITS[c.suit].symbol;
-      div.innerHTML = '<div class="corner top-left"><span class="crank">'+rank+'</span><span class="csuit">'+suit+'</span></div>'+
-                      '<div class="corner bottom-right"><span class="crank">'+rank+'</span><span class="csuit">'+suit+'</span></div>'+
-                      '<div class="center-suit">'+suit+'</div>';
-    }
+      : c.rank.toLowerCase()+c.suit+'.svg';
+    div.className=cardClass(c)+' has-image';
+    const img=document.createElement('img');
+    img.src='cards/'+imageFile;
+    img.alt=cardText(c);
+    img.draggable=false;
+    div.title=cardText(c);
+    div.appendChild(img);
   } else {
     div.className='card back';
   }
   return div;
 }
-function renderHand(playerIndex, faceUp, stacked=false){
+function renderHand(playerIndex, faceUp){
   const el=els.hand[playerIndex]; el.innerHTML='';
   const hand = state.players[playerIndex].hand;
-  for(let i=0;i<hand.length;i++){
-    const c = hand[i];
+  const visibleCards = !faceUp && playerIndex!==HUMAN_INDEX ? hand.slice(0,3) : hand;
+  for(const c of visibleCards){
     const div = renderCard(c, faceUp);
     if(playerIndex===HUMAN_INDEX){
       div.onclick = ()=> toggleCardSelection(c, div);
       if(state.selected.includes(c.id)) div.classList.add('selected');
-    } else if(stacked){
-      // 机器人手牌堆叠显示，避免一字排开
-      div.style.marginLeft = (i===0?'0':'-28px');
-      div.style.zIndex = i;
     }
     el.appendChild(div);
   }
@@ -915,8 +988,7 @@ function renderAllHands(){
   for(let i=0;i<4;i++){
     const isHuman = i===HUMAN_INDEX;
     const faceUp = isHuman || state.phase==='finished' || CHEAT_MODE;
-    const stacked = !isHuman && state.phase!=='finished';
-    renderHand(i, faceUp, stacked);
+    renderHand(i, faceUp);
   }
 }
 function updateInfo(){
@@ -946,7 +1018,59 @@ function updateInfo(){
     els.viewBottomBtn.style.display = show ? 'inline-block' : 'none';
     els.viewBottomBtn.textContent = state.dealerIndex===HUMAN_INDEX ? '看底牌' : '查看埋底';
   }
+  scheduleAutoPlay();
 }
+function humanNeedsAutoPlay(){
+  if(!autoPlayEnabled || replayMode) return false;
+  if(state.phase==='bidding') return state.turn===HUMAN_INDEX;
+  if(state.phase==='exchange') return state.dealerIndex===HUMAN_INDEX;
+  if(state.phase==='play') return state.turn===HUMAN_INDEX;
+  return false;
+}
+function scheduleAutoPlay(delay=350){
+  if(!humanNeedsAutoPlay() || autoPlayTimer || autoPlayBusy) return;
+  const session = gameSession;
+  autoPlayTimer = setTimeout(()=>{
+    autoPlayTimer = null;
+    runAutoPlay(session);
+  },delay);
+}
+async function runAutoPlay(session){
+  if(session!==gameSession || !humanNeedsAutoPlay()) return;
+  autoPlayBusy = true;
+  try {
+    if(state.phase==='bidding'){
+      aiBid(HUMAN_INDEX);
+    } else if(state.phase==='exchange'){
+      aiExchangeAndTrump();
+    } else if(state.phase==='play'){
+      if(state.currentTrick.length===0) await aiLead(HUMAN_INDEX);
+      else await aiTurn();
+    }
+  } catch(error){
+    console.error(error);
+    autoPlayEnabled = false;
+    updateAutoButton();
+    showMessage('AI 自动打已暂停：'+error.message);
+  } finally {
+    autoPlayBusy = false;
+  }
+  if(session===gameSession) scheduleAutoPlay(250);
+}
+function updateAutoButton(){
+  els.autoBtn.setAttribute('aria-pressed',String(autoPlayEnabled));
+  els.autoBtn.textContent = autoPlayEnabled?'AI 托管中':'AI 自动打';
+}
+els.autoBtn.onclick = ()=>{
+  autoPlayEnabled = !autoPlayEnabled;
+  if(!autoPlayEnabled && autoPlayTimer){
+    clearTimeout(autoPlayTimer);
+    autoPlayTimer = null;
+  }
+  updateAutoButton();
+  showMessage(autoPlayEnabled?'AI 自动托管已开启':'AI 自动托管已关闭');
+  scheduleAutoPlay();
+};
 function toggleCardSelection(c, div){
   const canSelectPlay = state.phase==='play' && state.turn===HUMAN_INDEX;
   const canSelectExchange = state.phase==='exchange' && state.dealerIndex===HUMAN_INDEX;
@@ -963,6 +1087,127 @@ function getSelectedCards(){
 
 // -------------------- game state --------------------
 let state = {};
+let autoPlayEnabled = false;
+let autoPlayTimer = null;
+let autoPlayBusy = false;
+let gameSession = 0;
+let replayEvents = [];
+let replayMode = false;
+let replayIndex = 0;
+let replayTimer = null;
+let replayPlaying = false;
+function copyReplayCard(c){
+  return {id:c.id, suit:c.suit, rank:c.rank, copy:c.copy};
+}
+function captureReplay(message){
+  if(replayMode || !state.players) return;
+  replayEvents.push({
+    message,
+    phase:state.phase,
+    roundNumber:state.roundNumber,
+    dealerIndex:state.dealerIndex,
+    bid:state.bid,
+    trumpSuit:state.trumpSuit,
+    defenderPoints:state.defenderPoints,
+    bottomScore:state.bottomScore,
+    trickCount:state.trickCount,
+    turn:state.turn,
+    players:state.players.map(p=>({name:p.name, tricksWon:p.tricksWon, hand:p.hand.map(copyReplayCard)})),
+    bottom:state.bottom.map(copyReplayCard),
+    currentTrick:state.currentTrick.map(play=>({...play,cards:play.cards.map(copyReplayCard)}))
+  });
+  updateReplayButton();
+}
+function updateReplayButton(){
+  els.replayBtn.disabled = state.phase!=='finished' || replayEvents.length===0;
+}
+function openReplay(){
+  if(state.phase!=='finished' || replayEvents.length===0) return;
+  replayMode = true;
+  replayIndex = Math.min(1,replayEvents.length-1);
+  els.replayPanel.classList.add('active');
+  renderReplayFrame();
+}
+function closeReplay(resumeAuto=true){
+  replayMode = false;
+  stopReplayPlayback();
+  els.replayPanel.classList.remove('active');
+  if(resumeAuto) scheduleAutoPlay();
+}
+function stopReplayPlayback(){
+  if(replayTimer) clearInterval(replayTimer);
+  replayTimer = null;
+  replayPlaying = false;
+  els.replayPlayBtn.textContent = '自动播放';
+}
+function toggleReplayPlayback(){
+  if(replayPlaying){
+    stopReplayPlayback();
+    return;
+  }
+  if(replayIndex>=replayEvents.length-1) replayIndex=0;
+  replayPlaying = true;
+  els.replayPlayBtn.textContent = '暂停';
+  renderReplayFrame();
+  replayTimer = setInterval(()=>{
+    if(replayIndex>=replayEvents.length-1){
+      stopReplayPlayback();
+      return;
+    }
+    replayIndex++;
+    renderReplayFrame();
+  },1000);
+}
+function renderReplayFrame(){
+  const frame = replayEvents[replayIndex];
+  if(!frame) return;
+  for(let i=0;i<4;i++){
+    const player = frame.players[i];
+    const info = els.replayInfos[i];
+    info.querySelector('.name').textContent = player.name;
+    info.querySelector('.meta').textContent = (i===frame.dealerIndex?'庄家':'闲家')+' · 剩'+player.hand.length+'张';
+    info.classList.toggle('dealer',i===frame.dealerIndex);
+    info.classList.toggle('turn',i===frame.turn && frame.phase!=='finished');
+    const hand = els.replayHands[i];
+    hand.innerHTML = '';
+    for(const card of player.hand) hand.appendChild(renderCard(card,true));
+  }
+  renderTrickCards(els.replayTrickArea,frame.currentTrick);
+  els.replayAction.textContent = frame.message;
+  els.replayAction.title = frame.message;
+  els.replayScore.textContent = '闲家 '+frame.defenderPoints+' 分 · 庄分 '+(frame.bid==null?'-':frame.bid)+' · 主牌 '+(frame.trumpSuit===undefined?'未定':frame.trumpSuit===null?'无主':SUITS[frame.trumpSuit].name);
+  els.replayRange.max = replayEvents.length-1;
+  els.replayRange.value = replayIndex;
+  els.replayStep.textContent = (replayIndex+1)+' / '+replayEvents.length;
+  els.replayPrevBtn.disabled = replayIndex===0;
+  els.replayNextBtn.disabled = replayIndex===replayEvents.length-1;
+}
+els.replayBtn.onclick = openReplay;
+document.getElementById('btn-replay-finished').onclick = openReplay;
+document.getElementById('btn-replay-close').onclick = ()=>closeReplay();
+els.replayPrevBtn.onclick = ()=>{
+  stopReplayPlayback();
+  if(replayIndex>0) replayIndex--;
+  renderReplayFrame();
+};
+els.replayNextBtn.onclick = ()=>{
+  stopReplayPlayback();
+  if(replayIndex<replayEvents.length-1) replayIndex++;
+  renderReplayFrame();
+};
+els.replayPlayBtn.onclick = toggleReplayPlayback;
+els.replayRange.oninput = ()=>{
+  stopReplayPlayback();
+  replayIndex = Number(els.replayRange.value);
+  renderReplayFrame();
+};
+document.addEventListener('keydown',event=>{
+  if(!replayMode) return;
+  if(event.key==='ArrowLeft') els.replayPrevBtn.click();
+  else if(event.key==='ArrowRight') els.replayNextBtn.click();
+  else if(event.key==='Escape') closeReplay();
+  else if(event.key===' ') { event.preventDefault(); toggleReplayPlayback(); }
+});
 function initMemory(){
   return {
     playedCards: new Set(),     // 已出过的所有牌 id
@@ -1636,27 +1881,32 @@ function startTrick(){
   else { showPanel(null); setTimeout(()=>aiLead(state.turn),700); }
 }
 function renderTrick(){
-  els.trickArea.innerHTML='';
-  if(state.currentTrick.length===0) return;
+  renderTrickCards(els.trickArea,state.currentTrick);
+}
+function renderTrickCards(container, trick){
+  container.innerHTML='';
+  if(trick.length===0) return;
   // positions for played cards around center: bottom, top, left, right
   const vw = window.innerWidth, vh = window.innerHeight;
   const isSmall = vw < 800 || vh < 500;
   const offsets = isSmall
     ? [{x:0,y:70},{x:0,y:-70},{x:-80,y:0},{x:80,y:0}]
-    : (vw < 1100 || vh < 700 ? [{x:0,y:82},{x:0,y:-82},{x:-95,y:0},{x:95,y:0}] : [{x:0,y:95},{x:0,y:-95},{x:-115,y:0},{x:115,y:0}]);
+    : (vw < 1100 || vh < 700
+      ? [{x:0,y:82},{x:0,y:(CHEAT_MODE||replayMode)?-45:-82},{x:-95,y:0},{x:95,y:0}]
+      : [{x:0,y:95},{x:0,y:(CHEAT_MODE||replayMode)?-35:-95},{x:-115,y:0},{x:115,y:0}]);
   // determine current winner for highlight
-  const lead=state.currentTrick[0];
+  const lead=trick[0];
   let winnerIdx=lead.playerIndex;
   if(lead.type!=='throw'){
     let winner=lead;
-    for(let i=1;i<state.currentTrick.length;i++){
-      const p=state.currentTrick[i];
+    for(let i=1;i<trick.length;i++){
+      const p=trick[i];
       if(playBeats(p, winner.category, winner.maxRank, winner.effectiveType, lead.category)) winner=p;
     }
     winnerIdx=winner.playerIndex;
   }
-  for(let i=0;i<state.currentTrick.length;i++){
-    const t=state.currentTrick[i];
+  for(let i=0;i<trick.length;i++){
+    const t=trick[i];
     const div=document.createElement('div');
     div.className='trick-play'+(t.playerIndex===winnerIdx?' winner':'');
     div.style.left='50%'; div.style.top='50%';
@@ -1668,10 +1918,17 @@ function renderTrick(){
     nameDiv.textContent=state.players[t.playerIndex].name;
     const cardsDiv=document.createElement('div');
     cardsDiv.className='trick-cards';
+    const compact = window.innerWidth<=800;
+    const maxWidth = compact?120:190;
+    const gap = compact?2:4;
+    const cardWidth = Math.min(compact?38:54,(maxWidth-gap*(t.cards.length-1))/t.cards.length);
+    cardsDiv.style.maxWidth=maxWidth+'px';
+    cardsDiv.style.gap=gap+'px';
+    cardsDiv.style.setProperty('--trick-card-width',cardWidth+'px');
     for(const c of t.cards) cardsDiv.appendChild(renderCard(c,true));
     div.appendChild(nameDiv);
     div.appendChild(cardsDiv);
-    els.trickArea.appendChild(div);
+    container.appendChild(div);
   }
 }
 function trickCardText(cards){
@@ -2739,6 +2996,12 @@ function renderCardCounter(){
 
 // -------------------- new game --------------------
 function startNewRound(preserveStats=true){
+  gameSession++;
+  if(autoPlayTimer) clearTimeout(autoPlayTimer);
+  autoPlayTimer = null;
+  autoPlayBusy = false;
+  closeReplay(false);
+  replayEvents = [];
   const oldHistory = preserveStats ? state.roundHistory : [];
   const oldStats = preserveStats ? state.stats : {dealerWins:0, defenderWins:0, totalDefenderPoints:0, totalBid:0};
   const oldRoundNumber = preserveStats ? state.roundNumber + 1 : 1;
@@ -2754,6 +3017,7 @@ function startNewRound(preserveStats=true){
   if(els.btnNext) els.btnNext.style.display = 'none';
   log('第 '+state.roundNumber+' 局开始，从 '+state.players[state.startBidder].name+' 开始叫分');
   deal();
+  captureReplay('发牌完成，等待叫分');
   playSound('deal');
   updateInfo();
   renderAllHands();
@@ -2769,6 +3033,7 @@ function startNewRound(preserveStats=true){
 }
 
 document.getElementById('btn-new').onclick = ()=> startNewRound(false);
+document.getElementById('btn-next-round').onclick = ()=> startNewRound(true);
 if(els.btnNext){
   els.btnNext.onclick = ()=> startNewRound(true);
 }
