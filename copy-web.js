@@ -9,3 +9,6 @@ for(const f of files){
   fs.copyFileSync(f, path.join(dest, f));
   console.log('copied', f, '->', dest);
 }
+
+fs.cpSync('cards', path.join(dest, 'cards'), {recursive:true});
+console.log('copied cards ->', dest);

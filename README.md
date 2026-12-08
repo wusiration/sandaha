@@ -119,7 +119,12 @@ index.html?mingpai=1
 ## 文件说明
 
 - `index.html`：完整的游戏界面与逻辑（HTML + CSS + JavaScript）。
+- `cards/`：J/Q/K 宫廷人物与原创镜像大小王 SVG 牌面，同步用于网页、PWA 和安卓。
+- `service-worker.js`：离线缓存入口，缓存版本 `sandaha-v2`。
+- `copy-web.js`：同步网页与牌面资源到 `www/`。
 - `README.md`：本说明文件。
+
+J/Q/K 使用 [Vector Playing Cards](https://github.com/notpeter/Vector-Playing-Cards) 的公共版权牌面；大小王为项目配套原创矢量插画。
 
 ## 备注
 
